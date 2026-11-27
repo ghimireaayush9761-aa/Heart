@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070722">
+<title>You Are My Universe</title>
+<style>
+/* ---------- EDIT HERE: main colours ---------- */
+:root{ --glow:#ff6fb5; --text:#fff4fb; --gold:#ffd86b; --panel:rgba(14,10,44,.82); }
+
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  background:radial-gradient(ellipse at 50% 40%,#1d1250 0%,#0c0a2e 45%,#050516 100%);
+  color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+/* Slowly turning nebula clouds (pure CSS) */
+.nebula{
+  position:fixed;inset:-30%;z-index:0;filter:blur(30px);animation:spin 160s linear infinite;
+  background:
+    radial-gradient(40% 35% at 30% 35%,rgba(255,92,170,.28),transparent 70%),
+    radial-gradient(45% 40% at 72% 60%,rgba(80,150,255,.26),transparent 70%),
+    radial-gradient(35% 30% at 55% 20%,rgba(150,90,255,.28),transparent 70%),
+    radial-gradient(30% 25% at 20% 75%,rgba(255,120,200,.16),transparent 70%);
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+#sky{position:fixed;inset:0;z-index:1;touch-action:manipulation}
+
+.ui{
+  position:fixed;inset:0;z-index:2;pointer-events:none;
+  display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+  padding:max(22px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+}
+.text{text-align:center;max-width:36rem;opacity:0;transform:translateY(8px);transition:opacity 1.6s ease,transform 1.6s ease}
+.text.show{opacity:1;transform:none}
+#for{margin:0 0 .2rem;min-height:1.4em;color:var(--gold);font-size:1.05rem;letter-spacing:.04em}
+h1{
+  margin:0;font-family:Georgia,"Palatino Linotype",Palatino,serif;font-style:italic;font-weight:400;
+  font-size:clamp(2rem,6vw,3.6rem);line-height:1.1;
+  text-shadow:0 0 18px var(--glow),0 0 44px #8a5cff;
+}
+#sub{margin:.6rem 0 0;font-size:clamp(1rem,2.4vw,1.2rem);line-height:1.5;color:#f1dff5}
+#caption{
+  position:fixed;left:0;right:0;top:13vh;margin:0;padding:0 24px;text-align:center;
+  font-family:Georgia,serif;font-style:italic;font-size:clamp(1.2rem,3.6vw,1.8rem);
+  opacity:0;transition:opacity 1.2s ease;text-shadow:0 0 16px #8a5cff;z-index:3;
+}
+#caption.show{opacity:1}
+
+.dock{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{
+  font:inherit;font-size:1rem;color:var(--text);cursor:pointer;
+  background:var(--panel);border:1.5px solid var(--glow);border-radius:999px;
+  padding:.7rem 1.3rem;min-height:44px;box-shadow:0 0 18px -4px var(--glow);
+}
+button:hover{background:rgba(60,30,100,.9)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#panel{
+  width:min(92vw,26rem);background:var(--panel);border:1px solid #ffffff2a;border-radius:18px;
+  padding:16px;display:grid;gap:12px;backdrop-filter:blur(8px);
+}
+#panel[hidden]{display:none}
+#panel label,#panel legend{font-size:.95rem;color:#f1dff5}
+#panel input[type=text]{
+  width:100%;margin-top:4px;padding:.65rem .8rem;font:inherit;color:var(--text);
+  background:#0a0828;border:1px solid #ffffff44;border-radius:10px;
+}
+fieldset{border:0;margin:0;padding:0}
+.swatches{display:flex;gap:14px;margin-top:8px}
+.sw{position:relative;cursor:pointer}
+.sw input{position:absolute;opacity:0;inset:0}
+.sw .dot{display:block;width:36px;height:36px;border-radius:50%;background:var(--c);
+  border:2px solid #fff6;box-shadow:0 0 14px var(--c)}
+.sw input:checked+.dot{border-color:#fff;transform:scale(1.15)}
+.sw input:focus-visible+.dot{outline:3px solid #fff;outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-height:520px){ h1{font-size:1.6rem} #sub{display:none} }
+@media (prefers-reduced-motion:reduce){
+  .nebula{animation:none} .text,#caption{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="nebula" aria-hidden="true"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<main class="ui">
+  <header class="text" id="message">
+    <p id="for"></p>
+    <!-- EDIT HERE: your message -->
+    <h1 id="title">You are my universe</h1>
+    <p id="sub">Every star I see leads me back to you.</p>
+  </header>
+
+  <p id="caption" aria-live="polite"></p>
+
+  <div class="dock">
+    <section id="panel" hidden aria-label="Personalise the galaxy">
+      <label>Name
+        <input id="name" type="text" maxlength="24" placeholder="Their name" autocomplete="off">
+      </label>
+      <label>Your own message
+        <input id="note" type="text" maxlength="80" placeholder="Write something sweet" autocomplete="off">
+      </label>
+      <fieldset>
+        <legend>Heart glow</legend>
+        <div class="swatches">
+          <label class="sw" style="--c:#ff6fb5"><input type="radio" name="glow" value="#ff6fb5" checked><span class="dot"></span><span class="sr">Pink</span></label>
+          <label class="sw" style="--c:#6ec8ff"><input type="radio" name="glow" value="#6ec8ff"><span class="dot"></span><span class="sr">Blue</span></label>
+          <label class="sw" style="--c:#b48cff"><input type="radio" name="glow" value="#b48cff"><span class="dot"></span><span class="sr">Violet</span></label>
+          <label class="sw" style="--c:#ffd86b"><input type="radio" name="glow" value="#ffd86b"><span class="dot"></span><span class="sr">Gold</span></label>
+        </div>
+      </fieldset>
+    </section>
+    <div class="btns">
+      <button id="replay" type="button">↻ Replay the heart</button>
+      <button id="toggle" type="button" aria-expanded="false" aria-controls="panel">✦ Personalise</button>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+/* ---------- EDIT HERE: settings ---------- */
+const CONFIG = {
+  planets: 60,          // big glowing planets in the heart
+  dust: 380,            // tiny sparkling dust grains
+  firstVisitSeconds: 9, // guided first animation
+  replaySeconds: 5,     // later replays
+  story: [              // captions shown to first-time visitors
+    "In the quiet dark, a thousand stars were drifting…",
+    "Each one searching for a place to belong…",
+    "Until they found their way to you."
+  ]
+};
+
+const $ = s => document.querySelector(s);
+const cv = $('#sky'), ctx = cv.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R = Math.random, TAU = Math.PI * 2;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = q => q < .5 ? 4*q*q*q : 1 - Math.pow(-2*q + 2, 3) / 2;
+const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+let W, H, dpr, cx, cy, S, stars = [], parts = [], sparks = [];
+let glow = hexRGB('#ff6fb5');
+
+/* Heart outline: classic parametric heart, centred on (0,0) */
+const heartPt = t => [
+  16 * Math.sin(t) ** 3,
+  -(13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t)) - 2.5
+];
+
+/* Pre-drawn glowing planet sprites (fast to draw many times) */
+function makeSprite(c) {
+  const s = document.createElement('canvas'); s.width = s.height = 128;
+  const g = s.getContext('2d');
+  let h = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  h.addColorStop(0, c + '88'); h.addColorStop(.35, c + '33'); h.addColorStop(1, c + '00');
+  g.fillStyle = h; g.fillRect(0, 0, 128, 128);
+  h = g.createRadialGradient(54, 54, 2, 64, 64, 22);
+  h.addColorStop(0, '#fff'); h.addColorStop(.35, c); h.addColorStop(1, '#1a1040');
+  g.fillStyle = h; g.beginPath(); g.arc(64, 64, 22, 0, TAU); g.fill();
+  return s;
+}
+const sprites = ['#ff6fb5', '#6ec8ff', '#b48cff', '#ffd86b'].map(makeSprite); // [0] follows glow colour
+
+function build() {
+  /* background stars arranged in gentle spiral arms */
+  const n = clamp(Math.round(W * H / 5500), 120, 320);
+  stars = [];
+  for (let i = 0; i < n; i++) {
+    const r = Math.pow(R(), .8) * Math.hypot(W, H) * .55;
+    stars.push({
+      a: (i % 3) * TAU / 3 + r * .004 + (R() - .5) * .9, r,
+      sz: .5 + R() * 1.4, ph: R() * TAU, sp: .8 + R() * 2.2,
+      gold: R() < .08, col: i % 2 ? [190, 215, 255] : [255, 235, 250]
+    });
+  }
+  /* heart particles: each knows where it starts (galaxy) and where it ends (heart) */
+  parts = [];
+  const far = Math.max(W, H) / S * .7;
+  const add = (kind, x, y, extra) => {
+    const a = R() * TAU, r = Math.pow(R(), .7) * far + 4, sw = a + r * .08;
+    parts.push({ kind, tx: x, ty: y, tz: (R() - .5) * 6,
+      sx: Math.cos(sw) * r, sy: Math.sin(sw) * r, d: R() * .35,
+      ph: R() * TAU, os: (R() < .5 ? -1 : 1) * (.4 + R() * .8), ...extra });
+  };
+  for (let i = 0; i < CONFIG.planets; i++) {
+    const [x, y] = heartPt(i / CONFIG.planets * TAU + R() * .05);
+    const k = .88 + R() * .24;
+    add('p', x * k, y * k, { si: i % 4, size: S * (.45 + R() * .7), orb: .5 + R(),
+      ring: R() < .2, moon: R() < .3 });
+  }
+  for (let i = 0; i < CONFIG.dust; i++) {
+    const [x, y] = heartPt(R() * TAU);
+    const k = R() < .55 ? .85 + R() * .3 : Math.sqrt(R()) * .95;
+    add('d', x * k, y * k, { size: .6 + R() * 1.4, orb: .2 + R() * .4 });
+  }
+}
+
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx = W / 2; cy = H * .46;
+  S = Math.min(W * .9, H * .62) / 34;
+  build();
+}
+
+/* ---------- animation state ---------- */
+let t0 = performance.now(), fs = t0, D = 5000, timers = [];
+
+function frame(now) {
+  const t = (now - t0) / 1000, T = reduce ? 0 : t;
+  const p = reduce ? 1 : clamp((now - fs) / D);
+
+  /* fade previous frame to transparent -> soft light trails */
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.fillStyle = `rgba(0,0,0,${reduce ? 1 : .22})`;
+  ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter';
+
+  const gal = T * .04; // galaxy rotation
+
+  for (const s of stars) {
+    const a = s.a + gal, x = cx + Math.cos(a) * s.r, y = cy + Math.sin(a) * s.r;
+    const tw = reduce ? .8 : .5 + .5 * Math.sin(t * s.sp + s.ph);
+    const al = .25 + .75 * tw;
+    const c = s.gold ? [255, 216, 107] : s.col;
+    ctx.fillStyle = rgba(c, al);
+    ctx.beginPath(); ctx.arc(x, y, s.sz, 0, TAU); ctx.fill();
+    if (s.gold && tw > .8) { // golden stars sparkle with a little cross
+      ctx.strokeStyle = rgba(c, al * .8); ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.moveTo(x, y - 6); ctx.lineTo(x, y + 6);
+      ctx.stroke();
+    }
+  }
+
+  /* soft glow behind the heart */
+  const gl = ease(p) * (.85 + .15 * Math.sin(T * 2.4));
+  const gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, S * 22);
+  gr.addColorStop(0, rgba(glow, .22 * gl)); gr.addColorStop(.5, rgba(glow, .08 * gl)); gr.addColorStop(1, rgba(glow, 0));
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+
+  /* planets + dust */
+  const A = Math.sin(T * .5) * .85, ca = Math.cos(A), sa = Math.sin(A);
+  const pulse = 1 + .03 * Math.sin(T * 2.4) * p;
+  for (const o of parts) {
+    const q = ease(clamp((p - o.d) / .65));
+    const w = (1 - q) * (1.8 + gal), c = Math.cos(w), s = Math.sin(w);
+    const sx = o.sx * c - o.sy * s, sy = o.sx * s + o.sy * c;
+    const oa = T * o.os + o.ph;
+    let x = sx + (o.tx - sx) * q + Math.cos(oa) * o.orb * q;
+    const y = sy + (o.ty - sy) * q + Math.sin(oa) * o.orb * q;
+    const z = o.tz * q;
+    const x0 = x * ca + z * sa, z0 = -x * sa + z * ca;     // gentle 3D turn
+    const f = 40 / (40 - z0) * S * pulse;
+    const px = cx + x0 * f, py = cy + y * f;
+
+    if (o.kind === 'p') {
+      const d = o.size * f / S;
+      ctx.globalAlpha = .5 + .5 * q;
+      ctx.drawImage(sprites[o.si], px - d * 1.45, py - d * 1.45, d * 2.9, d * 2.9);
+      if (o.ring) {
+        ctx.strokeStyle = 'rgba(255,230,250,.5)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.ellipse(px, py, d * 1.1, d * .35, -.4, 0, TAU); ctx.stroke();
+      }
+      if (o.moon) {
+        ctx.fillStyle = 'rgba(255,255,255,.85)';
+        ctx.beginPath();
+        ctx.arc(px + Math.cos(T * 1.5 + o.ph) * d * 1.1, py + Math.sin(T * 1.5 + o.ph) * d * 1.1, Math.max(1, d * .12), 0, TAU);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    } else {
+      const tw = reduce ? 1 : .6 + .4 * Math.sin(t * 3 + o.ph);
+      ctx.fillStyle = rgba(glow, .75 * tw * (.4 + .6 * q));
+      ctx.beginPath(); ctx.arc(px, py, o.size, 0, TAU); ctx.fill();
+    }
+  }
+
+  /* tap sparkles */
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const k = sparks[i];
+    k.x += k.vx; k.y += k.vy; k.vy += .03; k.life -= .02;
+    if (k.life <= 0) { sparks.splice(i, 1); continue; }
+    ctx.fillStyle = rgba(k.c, k.life);
+    ctx.beginPath(); ctx.arc(k.x, k.y, 1 + 2 * k.life, 0, TAU); ctx.fill();
+  }
+  requestAnimationFrame(frame);
+}
+
+/* Tap or click anywhere on the sky -> a burst of golden and pink stars */
+cv.addEventListener('pointerdown', e => {
+  for (let i = 0; i < 18; i++) {
+    const a = R() * TAU, v = 1 + R() * 3;
+    sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1,
+      life: 1, c: R() < .5 ? [255, 216, 107] : R() < .5 ? glow : [255, 255, 255] });
+  }
+});
+
+/* ---------- story, message, replay ---------- */
+const cap = $('#caption'), msg = $('#message');
+const say = t => { cap.textContent = t; cap.classList.toggle('show', !!t); };
+
+function play(first) {
+  timers.forEach(clearTimeout); timers = [];
+  msg.classList.remove('show'); say('');
+  if (reduce) { fs = 0; msg.classList.add('show'); return; }
+  D = (first ? CONFIG.firstVisitSeconds : CONFIG.replaySeconds) * 1000;
+  fs = performance.now();
+  if (first) {
+    CONFIG.story.forEach((line, i) => timers.push(setTimeout(() => say(line), i * D / 3)));
+    timers.push(setTimeout(() => say(''), D * .93));
+  }
+  timers.push(setTimeout(() => msg.classList.add('show'), D * .9));
+}
+
+/* Remember only "has seen the intro" on this device (no personal info) */
+let seen = false;
+try { seen = !!localStorage.getItem('galaxyHeartSeen'); localStorage.setItem('galaxyHeartSeen', '1'); } catch (e) {}
+
+/* ---------- personalise panel ---------- */
+const defaultSub = $('#sub').textContent;
+const nameIn = $('#name'), noteIn = $('#note');
+function showText() {
+  const n = nameIn.value.trim();
+  $('#for').textContent = n ? 'For ' + n : '';
+  $('#sub').textContent = noteIn.value.trim() || defaultSub;
+}
+nameIn.addEventListener('input', showText);
+noteIn.addEventListener('input', showText);
+document.querySelectorAll('input[name=glow]').forEach(r => r.addEventListener('change', () => {
+  glow = hexRGB(r.value);
+  sprites[0] = makeSprite(r.value);
+  document.documentElement.style.setProperty('--glow', r.value);
+}));
+$('#toggle').addEventListener('click', e => {
+  const panel = $('#panel'), open = panel.hidden;
+  panel.hidden = !open;
+  e.currentTarget.setAttribute('aria-expanded', open);
+});
+$('#replay').addEventListener('click', () => play(false));
+
+addEventListener('resize', resize);
+resize();
+play(!seen);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
